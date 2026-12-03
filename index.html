@@ -556,14 +556,26 @@ function initPickers(){
   const y=$('year'); for(let yr=2026;yr>=1981;yr--){const o=document.createElement('option');o.value=yr;o.textContent=yr;y.appendChild(o)} y.value=2014;
   const m=$('make'); Object.keys(MAKES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;m.appendChild(o)}); m.value='Chevrolet';
   m.addEventListener('change',fillModels); fillModels(); $('model').value='Traverse';
-  $('year').addEventListener('change',updateAll); $('model').addEventListener('change',updateAll);
+  $('year').addEventListener('change',updateAll); $('model').addEventListener('change',()=>{ if(HD_MODELS.includes($('model').value) && $('engine').value!=='Diesel'){ $('engine').value='V8'; } updateAll(); });
 }
 function fillModels(){
   const m=$('make').value, sel=$('model'); sel.innerHTML='';
   (MAKES[m]||[]).forEach(md=>{const o=document.createElement('option');o.value=md;o.textContent=md;sel.appendChild(o)});
+  updateAll();
+}
+const TRUCK_MODELS=["Silverado 1500","Silverado 2500HD","Silverado 3500HD","Silverado 1500HD","Colorado","Tacoma","Tundra","F-150","F-250 Super Duty","F-350 Super Duty","F-450 Super Duty","Ranger","Sierra 1500","Sierra 2500HD","Sierra 3500HD","Sierra 1500HD","Canyon","Sonoma","Ram 1500","Ram 1500 Classic","Ram 2500","Ram 3500","Titan","Titan XD","Frontier","Ridgeline","Gladiator","Dakota","S-10","Avalanche","Cybertruck"];
+const VAN_MODELS=["Express","Savana","ProMaster","Transit","E-350","Sienna","Odyssey","Pacifica","Town & Country"];
+const CAR_MODELS=["Camry","Corolla","Prius","Civic","Accord","Malibu","Impala","Charger","Challenger","Mustang","Camaro","Corvette","Altima","Sentra","Elantra","Sonata","Forte","Optima / K5","Impreza","Legacy","WRX","Jetta","Passat","Golf","Beetle","A4","A6","A3","C-Class","E-Class","S-Class","300","200","LaCrosse","Regal","CTS","ATS","Mazda3","Mazda6","Miata","ES","IS","TLX","ILX","RLX","Integra","S60","S90","Model 3","Model S","Cruze","Sonic","Fiesta","Focus","Fusion","Taurus","Crown Victoria","Spark","Veloster","Stinger","Magnum"];
+const HD_MODELS=["Silverado 2500HD","Silverado 3500HD","Sierra 2500HD","Sierra 3500HD","F-250 Super Duty","F-350 Super Duty","F-450 Super Duty","Ram 2500","Ram 3500"];
+function classFor(model){
+  if(TRUCK_MODELS.includes(model)) return 'Truck';
+  if(VAN_MODELS.includes(model)) return 'Van';
+  if(CAR_MODELS.includes(model)) return 'Car';
+  return 'SUV';
 }
 function currentVehicle(){return {year:$('year').value, make:$('make').value, model:$('model').value, vclass:$('vclass').value, engine:$('engine').value, fuel:$('fuel').value}}
 function updateAll(){
+  $('vclass').value=classFor($('model').value);
   const v=currentVehicle();
   $('vehicleSummary').innerHTML='<strong>Selected:</strong> '+v.year+' '+v.make+' '+v.model+' — '+v.vclass+', '+v.engine+', '+v.fuel;
   renderHot(); estimateCat();
