@@ -50,7 +50,7 @@ a{color:#0b5ed7}
 
 <section id="vehicle">
 <h2>1. Pick your vehicle</h2>
-<p>Use the picker, or paste a VIN for a basic decode. The full NHTSA VIN decode needs the server version — the GitHub static version uses this picker plus a basic VIN helper below.</p>
+<p>Use the picker — 197 models across 24 makes, now including all HD trucks (Silverado/Sierra 2500HD &amp; 3500HD, F-250/F-350 Super Duty, Ram 2500/3500, gas and diesel) — or paste a VIN for a basic decode. The full NHTSA VIN decode needs the server version; this static version uses the built-in picker plus a basic VIN helper below.</p>
 <div class="grid">
 <div><label for="year">Year</label><select id="year"></select></div>
 <div><label for="make">Make</label><select id="make"></select></div>
@@ -148,7 +148,7 @@ a{color:#0b5ed7}
 <footer>
 <h3>Sources</h3>
 <ul>
-<li>Vehicle data: NHTSA vPIC — <a href="https://vpic.nhtsa.dot.gov/api">https://vpic.nhtsa.dot.gov/api</a> — free, no key, all US vehicles since 1981. The GitHub static version uses a built-in year/make/model picker based on vPIC; the live Muse version calls vPIC live for VIN decode.</li>
+<li>Vehicle data: curated built-in year/make/model picker, expanded Dec 3, 2026, based on NHTSA vPIC model data — <a href="https://vpic.nhtsa.dot.gov/api">https://vpic.nhtsa.dot.gov/api</a> (free, no key). vPIC's API sends no CORS headers, so a static site can't call it live from the browser; the live Muse version calls vPIC live for VIN decode. RockAuto has no public API, so it isn't a data source here.</li>
 <li>Platinum / palladium / rhodium prices: Minted Metal — <a href="https://mintedmetal.com/api/prices.json">https://mintedmetal.com/api/prices.json</a> — LBMA platinum/palladium + Umicore rhodium, CC BY 4.0, attribution to Minted Metal.</li>
 <li>Scrap averages: <a href="https://iscrapapp.com/">iScrap App</a> and local Michigan yards — snapshot Dec 3, 2026, verify with your yard.</li>
 <li>Converter serial lookup: <a href="https://converterdatabase.com">Converter Database</a> and <a href="https://ecotradegroup.com">Ecotrade</a>.</li>
@@ -158,29 +158,30 @@ a{color:#0b5ed7}
 </footer>
 <script>
 const MAKES = {
-"Chevrolet":["Traverse","Silverado 1500","Equinox","Malibu","Tahoe","Suburban","Colorado","Camaro","Corvette","Impala"],
-"Toyota":["4Runner","Camry","Corolla","Tacoma","Tundra","RAV4","Highlander","Prius","Sienna","Sequoia"],
-"Ford":["F-150","Explorer","Escape","Mustang","Edge","Expedition","Bronco","Ranger","Focus","Fusion"],
-"GMC":["Sierra 1500","Yukon","Terrain","Acadia","Canyon","Savana"],
-"Ram":["Ram 1500","Ram 2500","Ram 3500","ProMaster"],
-"Honda":["Civic","Accord","CR-V","Pilot","Odyssey","Ridgeline","HR-V"],
-"Nissan":["Altima","Sentra","Rogue","Pathfinder","Titan","Frontier","Murano","Armada"],
-"Jeep":["Grand Cherokee","Wrangler","Cherokee","Compass","Renegade","Gladiator"],
-"Dodge":["Charger","Challenger","Durango","Journey","Ram 1500"],
-"BMW":["3 Series","5 Series","X3","X5","X1","7 Series"],
+"Chevrolet":["Traverse","Silverado 1500","Silverado 2500HD","Silverado 3500HD","Silverado 1500HD","Equinox","Malibu","Tahoe","Suburban","Colorado","Camaro","Corvette","Impala","Avalanche","TrailBlazer","Blazer","S-10","Express","Cruze","Sonic"],
+"Toyota":["4Runner","Camry","Corolla","Tacoma","Tundra","RAV4","Highlander","Prius","Sienna","Sequoia","Land Cruiser","FJ Cruiser","Venza"],
+"Ford":["F-150","F-250 Super Duty","F-350 Super Duty","F-450 Super Duty","Explorer","Escape","Mustang","Edge","Expedition","Bronco","Ranger","Focus","Fusion","Transit","E-350","Excursion","Crown Victoria","Taurus","Fiesta"],
+"GMC":["Sierra 1500","Sierra 2500HD","Sierra 3500HD","Sierra 1500HD","Yukon","Terrain","Acadia","Canyon","Savana","Envoy","Sonoma"],
+"Ram":["Ram 1500","Ram 1500 Classic","Ram 2500","Ram 3500","ProMaster"],
+"Honda":["Civic","Accord","CR-V","Pilot","Odyssey","Ridgeline","HR-V","Passport","Element"],
+"Nissan":["Altima","Sentra","Rogue","Pathfinder","Titan","Titan XD","Frontier","Murano","Armada"],
+"Jeep":["Grand Cherokee","Wrangler","Cherokee","Compass","Renegade","Gladiator","Commander","Patriot","Liberty"],
+"Dodge":["Charger","Challenger","Durango","Journey","Ram 1500","Ram 2500","Ram 3500","Dakota","Magnum"],
+"BMW":["3 Series","5 Series","X3","X5","X1","X6","7 Series"],
 "Mercedes-Benz":["C-Class","E-Class","GLC","GLE","S-Class","Sprinter"],
-"Hyundai":["Elantra","Sonata","Tucson","Santa Fe","Palisade","Kona"],
-"Kia":["Forte","Optima / K5","Sorento","Telluride","Sportage","Soul"],
-"Subaru":["Outback","Forester","Impreza","Crosstrek","Legacy","Ascent"],
-"Volkswagen":["Jetta","Passat","Tiguan","Atlas","Golf","Beetle"],
+"Hyundai":["Elantra","Sonata","Tucson","Santa Fe","Palisade","Kona","Veloster"],
+"Kia":["Forte","Optima / K5","Sorento","Telluride","Sportage","Soul","Stinger"],
+"Subaru":["Outback","Forester","Impreza","Crosstrek","Legacy","Ascent","WRX"],
+"Volkswagen":["Jetta","Passat","Tiguan","Atlas","Golf","Beetle","Taos"],
 "Audi":["A4","A6","Q5","Q7","A3","Q3"],
 "Chrysler":["300","Pacifica","Town & Country","200"],
-"Buick":["Encore","Enclave","LaCrosse","Regal"],
-"Cadillac":["Escalade","CTS","XT5","SRX","ATS"],
-"Mazda":["Mazda3","Mazda6","CX-5","CX-9","Miata"],
-"Lexus":["RX","ES","GX","IS","NX","LX"],
-"Acura":["MDX","TLX","RDX","ILX","RLX"],
-"Volvo":["XC90","XC60","S60","V60","S90"]
+"Buick":["Encore","Enclave","LaCrosse","Regal","Envision"],
+"Cadillac":["Escalade","CTS","XT5","SRX","ATS","XT4","XT6"],
+"Mazda":["Mazda3","Mazda6","CX-5","CX-9","Miata","CX-30"],
+"Lexus":["RX","ES","GX","IS","NX","LX","UX"],
+"Acura":["MDX","TLX","RDX","ILX","RLX","Integra"],
+"Volvo":["XC90","XC60","S60","V60","S90","XC40"],
+"Tesla":["Model 3","Model Y","Model S","Model X","Cybertruck"]
 };
 const UNIVERSAL = [
 ["Alternator",40,120,"Easy","Sockets, ratchet","30-60 min"],
@@ -305,9 +306,249 @@ const HOT = {
 ["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
 ["Grille / Bumper",50,150,"Easy","Sockets","30 min","Chrome / Summit"],
 ["Infotainment (Uconnect)",60,180,"Easy","Trim tool","20 min","8.4in touchscreen"]
+],
+"Chevrolet Silverado 2500HD":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Camera + step models worth more; also fits 3500HD"],
+["Headlights",80,220,"Easy","Screwdriver","20 min","LED models worth more"],
+["Front Seats",100,300,"Easy","Sockets","30 min","Leather/power sets, LTZ / High Country"],
+["Tow Mirrors",100,250,"Easy","Trim tool","20 min","Power-fold, heated, turn-signal mirrors"],
+["Running Boards",80,200,"Easy","Sockets","30 min","Crew cab boards"],
+["Front Bumper",80,220,"Medium","Sockets","45 min","Chrome / painted by trim"]
+],
+"Chevrolet Silverado 3500HD":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Camera + step models worth more; also fits 2500HD"],
+["Headlights",80,220,"Easy","Screwdriver","20 min","LED models worth more"],
+["Front Seats",100,300,"Easy","Sockets","30 min","Leather/power sets, LTZ / High Country"],
+["Tow Mirrors",100,250,"Easy","Trim tool","20 min","Power-fold, heated, turn-signal mirrors"],
+["Rear Dually Fenders",150,300,"Medium","Sockets","45 min","Dually-only, straight and rust-free"],
+["Front Bumper",80,220,"Medium","Sockets","45 min","Chrome / painted by trim"]
+],
+"GMC Sierra 2500HD":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","MultiPro tailgate worth more; also fits 3500HD"],
+["Headlights",80,220,"Easy","Screwdriver","20 min","LED models worth more"],
+["Front Seats",100,300,"Easy","Sockets","30 min","Denali leather/power sets worth most"],
+["Tow Mirrors",100,250,"Easy","Trim tool","20 min","Power-fold, heated, turn-signal mirrors"],
+["Running Boards",80,200,"Easy","Sockets","30 min","Crew cab boards"],
+["Grille / Front Bumper",80,220,"Medium","Sockets","45 min","Denali chrome grille"]
+],
+"GMC Sierra 3500HD":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","MultiPro tailgate worth more; also fits 2500HD"],
+["Headlights",80,220,"Easy","Screwdriver","20 min","LED models worth more"],
+["Front Seats",100,300,"Easy","Sockets","30 min","Denali leather/power sets worth most"],
+["Tow Mirrors",100,250,"Easy","Trim tool","20 min","Power-fold, heated, turn-signal mirrors"],
+["Rear Dually Fenders",150,300,"Medium","Sockets","45 min","Dually-only, straight and rust-free"],
+["Grille / Front Bumper",80,220,"Medium","Sockets","45 min","Denali chrome grille"]
+],
+"Ford F-250 Super Duty":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Step + camera models worth more; also fits F-350"],
+["Headlights",80,220,"Easy","Screwdriver","20 min","LED models worth more"],
+["Front Seats",100,300,"Easy","Sockets","30 min","Leather/power, Lariat / King Ranch"],
+["Tow Mirrors",100,250,"Easy","Trim tool","20 min","Telescoping, power-fold, heated"],
+["Running Boards",80,200,"Easy","Sockets","30 min","Crew cab boards"],
+["Front Bumper",80,220,"Medium","Sockets","45 min","Chrome / steel by trim"]
+],
+"Ford F-350 Super Duty":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Step + camera models worth more; also fits F-250"],
+["Headlights",80,220,"Easy","Screwdriver","20 min","LED models worth more"],
+["Front Seats",100,300,"Easy","Sockets","30 min","Leather/power, Lariat / King Ranch"],
+["Tow Mirrors",100,250,"Easy","Trim tool","20 min","Telescoping, power-fold, heated"],
+["Rear Dually Fenders",150,300,"Medium","Sockets","45 min","Dually-only, straight and rust-free"],
+["Front Bumper",80,220,"Medium","Sockets","45 min","Chrome / steel by trim"]
+],
+"Ram Ram 2500":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Multifunction tailgate worth more; also fits 3500"],
+["Headlights",80,220,"Easy","Screwdriver","20 min","LED / projector"],
+["Front Seats",100,300,"Easy","Sockets","30 min","Leather/power, Laramie / Limited"],
+["Tow Mirrors",100,250,"Easy","Trim tool","20 min","Power-fold, heated, turn-signal"],
+["Running Boards",80,200,"Easy","Sockets","30 min","Crew cab boards"],
+["Uconnect Radio",60,180,"Easy","Trim tool","20 min","8.4in / 12in touchscreen"]
+],
+"Ram Ram 3500":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Multifunction tailgate worth more; also fits 2500"],
+["Headlights",80,220,"Easy","Screwdriver","20 min","LED / projector"],
+["Front Seats",100,300,"Easy","Sockets","30 min","Leather/power, Laramie / Limited"],
+["Tow Mirrors",100,250,"Easy","Trim tool","20 min","Power-fold, heated, turn-signal"],
+["Rear Dually Fenders",150,300,"Medium","Sockets","45 min","Dually-only, straight and rust-free"],
+["Uconnect Radio",60,180,"Easy","Trim tool","20 min","8.4in / 12in touchscreen"]
+],
+"Dodge Ram 2500":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Same truck as Ram 2500 (pre-2011 Dodge badge)"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","Sport / Laramie"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Leather/power sets"],
+["Tow Mirrors",80,200,"Easy","Trim tool","20 min","Power, heated"],
+["Running Boards",80,180,"Easy","Sockets","30 min","Quad / crew cab"],
+["Front Bumper",80,200,"Medium","Sockets","45 min","Chrome / painted by trim"]
+],
+"Dodge Ram 3500":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Same truck as Ram 3500 (pre-2011 Dodge badge)"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","Sport / Laramie"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Leather/power sets"],
+["Tow Mirrors",80,200,"Easy","Trim tool","20 min","Power, heated"],
+["Rear Dually Fenders",150,300,"Medium","Sockets","45 min","Dually-only, straight and rust-free"],
+["Front Bumper",80,200,"Medium","Sockets","45 min","Chrome / painted by trim"]
+],
+"GMC Sierra 1500":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","MultiPro tailgate worth more"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED models worth more"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Denali leather/power sets"],
+["Wheels (20in)",100,200,"Easy","Jack, lug wrench","15 min each","Also fits Silverado 1500"],
+["Bumpers (front/rear)",80,200,"Medium","Sockets","45 min","Chrome / Denali"],
+["Radio / Infotainment",60,180,"Easy","Trim tool","20 min","Touchscreen units"]
+],
+"Toyota Tacoma":[
+["Tailgate",150,300,"Easy","Sockets, helper","20 min","Backup camera models worth more"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED / TRD models"],
+["Front Seats",100,250,"Easy","Sockets","30 min","TRD cloth/leather"],
+["Wheels (16in/17in)",80,180,"Easy","Jack","15 min each","TRD alloys"],
+["Rear Bumper",60,150,"Medium","Sockets","30 min","Chrome / color-matched"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / turn-signal"]
+],
+"Ford Escape":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Titanium"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels",60,150,"Easy","Jack","15 min each","Titanium alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen / SYNC"]
+],
+"Honda CR-V":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Touring"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels",60,150,"Easy","Jack","15 min each","Touring alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"]
+],
+"Toyota RAV4":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Limited"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels",60,150,"Easy","Jack","15 min each","Limited alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"]
+],
+"Nissan Altima":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / SR"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"],
+["Wheels",60,150,"Easy","Jack","15 min each","SR alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Chevrolet Equinox":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Premier"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels",60,150,"Easy","Jack","15 min each","Premier alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Toyota Corolla":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / SE"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"],
+["Wheels",60,150,"Easy","Jack","15 min each","SE alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Nissan Rogue":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Platinum"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels",60,150,"Easy","Jack","15 min each","Platinum alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Jeep Wrangler":[
+["Hard Top",400,800,"Medium","Sockets, helper","60 min","Freedom panels included, no cracks"],
+["Doors (each)",150,300,"Medium","Sockets, helper","30 min","Full / half doors, hinges good"],
+["Front Bumper",100,250,"Easy","Sockets","30 min","Steel aftermarket bumpers worth more"],
+["Wheels",80,180,"Easy","Jack","15 min each","Rubicon alloys"],
+["Soft Top",200,500,"Medium","Sockets","60 min","Complete with frame, no tears"],
+["Fenders",60,150,"Easy","Sockets","30 min","Flat / stock, color-matched"]
+],
+"Dodge Charger":[
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED / HID"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power, R/T / Scat Pack"],
+["Hood",100,250,"Medium","Sockets, helper","30 min","Scoop / Scat Pack hoods"],
+["Wheels",80,180,"Easy","Jack","15 min each","R/T / Scat Pack alloys"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"],
+["Spoiler",40,120,"Easy","Sockets","20 min","R/T / Daytona"]
+],
+"Toyota Tundra":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Camera models worth more"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED models"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Leather/power, Limited / Platinum"],
+["Wheels",80,180,"Easy","Jack","15 min each","TRD / Limited alloys"],
+["Running Boards",80,200,"Easy","Sockets","30 min","CrewMax boards"],
+["Mirrors",60,150,"Easy","Trim tool","20 min","Tow mirrors, heated"]
+],
+"Ford Mustang":[
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED / GT"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Leather, GT / Recaro"],
+["Hood",100,250,"Medium","Sockets, helper","30 min","GT / vented hoods"],
+["Wheels",80,200,"Easy","Jack","15 min each","GT / Performance Pack"],
+["Spoiler",40,120,"Easy","Sockets","20 min","GT / track spoiler"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"]
+],
+"Hyundai Elantra":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Limited"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"],
+["Wheels",60,150,"Easy","Jack","15 min each","Limited alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Kia Sorento":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / SX"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels",60,150,"Easy","Jack","15 min each","SX alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Subaru Outback":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Touring"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels",60,150,"Easy","Jack","15 min each","Touring alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Roof Rack / Cross Bars",40,120,"Easy","Sockets","20 min","OEM cross bars"]
+],
+"Chevrolet Malibu":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Premier"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"],
+["Wheels",60,150,"Easy","Jack","15 min each","Premier alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Nissan Titan":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Camera models worth more"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED models"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Leather/power, Platinum Reserve"],
+["Wheels",80,180,"Easy","Jack","15 min each","Platinum alloys"],
+["Running Boards",80,200,"Easy","Sockets","30 min","Crew cab boards"],
+["Mirrors",60,150,"Easy","Trim tool","20 min","Tow mirrors, heated"]
+],
+"GMC Yukon":[
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED / Denali"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Denali leather/heated"],
+["2nd / 3rd Row Seats",100,250,"Easy","Sockets","30 min","Clean sets, all belts intact"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels (22in)",100,220,"Easy","Jack","15 min each","Denali 22s"],
+["Running Boards",80,200,"Easy","Sockets","30 min","Chrome / power boards"]
+],
+"Toyota Highlander":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Platinum"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["2nd / 3rd Row Seats",100,250,"Easy","Sockets","30 min","Clean sets, all belts intact"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels",60,150,"Easy","Jack","15 min each","Platinum alloys"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"]
 ]
 };
-const TOP30 = ["Chevrolet Traverse","Toyota 4Runner","Ford F-150","Chevrolet Silverado 1500","Ram Ram 1500","Toyota Camry","Honda Civic","Honda Accord","Ford Explorer","Jeep Grand Cherokee","Toyota Tacoma","Ford Escape","Honda CR-V","Toyota RAV4","GMC Sierra 1500","Nissan Altima","Chevrolet Equinox","Toyota Corolla","Nissan Rogue","Jeep Wrangler","Dodge Charger","Toyota Tundra","Ford Mustang","Hyundai Elantra","Kia Sorento","Subaru Outback","Chevrolet Malibu","Nissan Titan","GMC Yukon","Toyota Highlander"];
+const TOP30 = ["Chevrolet Traverse","Toyota 4Runner","Ford F-150","Chevrolet Silverado 1500","Ram Ram 1500","Toyota Camry","Honda Civic","Honda Accord","Ford Explorer","Jeep Grand Cherokee","Toyota Tacoma","Ford Escape","Honda CR-V","Toyota RAV4","GMC Sierra 1500","Nissan Altima","Chevrolet Equinox","Toyota Corolla","Nissan Rogue","Jeep Wrangler","Dodge Charger","Toyota Tundra","Ford Mustang","Hyundai Elantra","Kia Sorento","Subaru Outback","Chevrolet Malibu","Nissan Titan","GMC Yukon","Toyota Highlander","Chevrolet Silverado 2500HD","Chevrolet Silverado 3500HD","GMC Sierra 2500HD","GMC Sierra 3500HD","Ford F-250 Super Duty","Ford F-350 Super Duty","Ram Ram 2500","Ram Ram 3500","Dodge Ram 2500","Dodge Ram 3500"];
 </script>
 <script>
 function $(id){return document.getElementById(id)}
@@ -353,7 +594,7 @@ function estimateCat(){
   let low,high,note='';
   if(v.make==='Chevrolet'&&v.model==='Traverse'&&v.year==='2014'&&oem){low=350;high=700;note='Known set: 2014 Chevrolet Traverse, 3 cats (2 front Bank 1/2 + 1 rear), $350–$700 for the set if OEM and intact.'}
   else if(v.make==='Toyota'&&v.model==='4Runner'&&v.year==='1997'&&oem){low=250;high=600;note='Known set: 1997 Toyota 4Runner, 1–2 cats (1 Federal / 2 California emissions), $250–$600 if OEM.'}
-  else if(oem){low=200*n;high=600*n; if(n>1){low=Math.min(low,600); } note='OEM generally $200–$600 per cat. Count assumed: '+n+' cat(s) for a '+v.engine+' '+v.vclass+'.'}
+  else if(oem){low=200*n;high=600*n; if(n>1){low=Math.min(low,600); } note='OEM generally $200–$600 per cat. Count assumed: '+n+' cat(s) for a '+v.engine+' '+v.vclass+'.'; if(v.engine==='Diesel'){note+=' Diesel HD trucks (Duramax / Power Stroke / Cummins) also carry a DPF + SCR — those are separate parts, not cats; price them separately.'}}
   else {low=5*n;high=50*n; note='Aftermarket generally $5–$50 per cat. Count assumed: '+n+' cat(s).'}
   if(!oem && v.make==='Chevrolet'&&v.model==='Traverse'){low=15;high=150;note='Aftermarket Traverse set: $15–$150 for 3 cats.'}
   if(!oem && v.make==='Toyota'&&v.model==='4Runner'){low=5;high=100;note='Aftermarket 4Runner: $5–$50 per cat, 1–2 cats.'}
@@ -384,7 +625,7 @@ function renderHot(){
   const list=HOT[key];
   let html='<h3>Hot parts — '+esc(v.year+' '+key)+'</h3>';
   if(list){ list.forEach(p=>{ html+='<div class="part"><h4>'+esc(p[0])+'</h4><p>$'+p[1]+' – $'+p[2]+' · '+esc(p[3])+' · Tools: '+esc(p[4])+' · Time: '+esc(p[5])+'<br>'+esc(p[6])+'</p><button class="small" onclick="showListing(\''+p[0].replace(/'/g,"").split(' — ')[0]+'\','+p[1]+','+p[2]+')">Generate listing</button></div>' }); }
-  else { html+='<p class="small">No model-specific hot list yet for '+esc(key)+' — the 40 universal parts below are the starting point. Top 30 most-scrapped models covered in detail include: '+TOP30.join(', ')+'.</p>'; }
+  else { html+='<p class="small">No model-specific hot list yet for '+esc(key)+' — the 40 universal parts below are the starting point. Models with detailed hot lists include: '+TOP30.join(', ')+'.</p>'; }
   el.innerHTML=html;
 }
 function loadList(key,elId,fmt){
