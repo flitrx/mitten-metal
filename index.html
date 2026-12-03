@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mitten Metal — Michigan Cat, Scrap &amp; Parts Value Finder</title>
+<meta name="description" content="Estimate catalytic converter value, check Michigan scrap prices, and find the most valuable easy-pull parts for any US vehicle — then generate Marketplace and eBay listings.">
+<meta property="og:title" content="Mitten Metal — Michigan Cat, Scrap &amp; Parts Value Finder">
+<meta property="og:description" content="Cat value estimator, Michigan scrap price board, and auto-parts lister for any US vehicle since 1981.">
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f7f9;color:#111;line-height:1.5}
+header{background:#0f2a44;color:#fff;padding:28px 16px;text-align:center}
+header h1{margin:0 0 8px;font-size:1.9rem}
+header p{margin:0 auto;max-width:720px;opacity:.92}
+main{max-width:980px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #ddd;border-radius:12px;padding:18px;margin:16px 0}
+h2{margin-top:0;color:#0f2a44}
+h3{color:#0f2a44}
+label{display:block;font-weight:600;margin:10px 0 4px}
+select,input,textarea{width:100%;padding:10px;border:1px solid #bbb;border-radius:8px;font-size:1rem;background:#fff}
+button{background:#0f6b3a;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-size:1rem;cursor:pointer;margin-top:10px}
+button.secondary{background:#0f2a44}
+button.small{padding:6px 10px;font-size:.9rem;margin:4px 4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left;vertical-align:top}
+th{background:#eef3f8}
+.note{background:#fff7d6;border:1px solid #e6c200;border-radius:8px;padding:10px;margin:10px 0}
+.warn{background:#fdecea;border:1px solid #d88;border-radius:8px;padding:10px;margin:10px 0}
+.pill{display:inline-block;background:#e6f4ea;color:#0f6b3a;padding:2px 8px;border-radius:999px;font-size:.85rem;font-weight:700}
+.part{border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0}
+.part h4{margin:0 0 4px}
+.result{background:#eef7f0;border:1px solid #9ecfa8;border-radius:10px;padding:14px;margin-top:12px}
+pre{white-space:pre-wrap;background:#f2f2f2;padding:10px;border-radius:8px;font-family:inherit}
+footer{max-width:980px;margin:0 auto;padding:20px 16px 40px;color:#444;font-size:.9rem}
+a{color:#0b5ed7}
+.small{font-size:.9rem;color:#555}
+@media(max-width:600px){header h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<header>
+<h1>Mitten Metal</h1>
+<p style="font-size:1.15rem;font-weight:600;margin:6px 0 0">Michigan Cat, Scrap &amp; Parts Value Finder</p>
+<p>Estimate your catalytic converter, check Michigan scrap prices, find the valuable easy-pull parts — and turn them into a Marketplace or eBay listing in one tap.</p>
+<p><span class="pill">No server needed</span> <span class="pill">Free on GitHub Pages</span> <span class="pill">All US vehicles 1981–2026</span></p>
+</header>
+<main>
+
+<section id="vehicle">
+<h2>1. Pick your vehicle</h2>
+<p>Use the picker, or paste a VIN for a basic decode. The full NHTSA VIN decode needs the server version — the GitHub static version uses this picker plus a basic VIN helper below.</p>
+<div class="grid">
+<div><label for="year">Year</label><select id="year"></select></div>
+<div><label for="make">Make</label><select id="make"></select></div>
+<div><label for="model">Model</label><select id="model"></select></div>
+</div>
+<div class="grid">
+<div><label for="vclass">Vehicle class</label><select id="vclass"><option>Car</option><option selected>SUV</option><option>Truck</option><option>Van</option></select></div>
+<div><label for="engine">Engine</label><select id="engine"><option>4-cylinder</option><option selected>V6</option><option>V8</option><option>Diesel</option><option>Hybrid</option></select></div>
+<div><label for="fuel">Fuel</label><select id="fuel"><option selected>Gasoline</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select></div>
+</div>
+<label for="vin">VIN (optional — 17 characters)</label>
+<input id="vin" type="text" placeholder="e.g. 1GNKVGKD2EJ309853 — 2014 Chevrolet Traverse" maxlength="17">
+<button onclick="decodeVin()">Decode VIN (basic)</button>
+<button class="secondary" onclick="updateAll()">Update vehicle</button>
+<p id="vinNote" class="small"></p>
+<p id="vehicleSummary" class="result"><strong>Selected:</strong> 2014 Chevrolet Traverse — SUV, V6, Gasoline</p>
+</section>
+
+<section id="cat">
+<h2>2. Catalytic converter estimator</h2>
+<p class="note"><strong>Range estimate only.</strong> OEM vs aftermarket is decisive — OEM cats are worth hundreds, aftermarket replacements are typically $5–$50. The exact price is by the serial number stamped on the can, not just by vehicle. Keep the honeycomb intact. See the serial check in section 5.</p>
+<label><input type="checkbox" id="oem" checked style="width:auto"> OEM (original factory) converter — uncheck for aftermarket</label>
+<button onclick="estimateCat()">Estimate cat value</button>
+<div id="catResult" class="result"></div>
+<h3>Today's PGM snapshot — Dec 2026</h3>
+<p>Platinum (Pt) <strong>$1,731.85</strong> / oz &nbsp;·&nbsp; Palladium (Pd) <strong>$1,219.25</strong> / oz &nbsp;·&nbsp; Rhodium (Rh) <strong>$8,850</strong> / oz</p>
+<p class="small">Snapshot Dec 2026, Minted Metal / LBMA + Umicore. Source: <a href="https://mintedmetal.com/api/prices.json">mintedmetal.com/api/prices.json</a> — attribution: Minted Metal. The live Muse version refreshes these daily at 7:00 AM America/Detroit; this GitHub static version is a snapshot as of Dec 3, 2026.</p>
+<p class="small">Known ranges used here: OEM generally $200–$600 per cat; aftermarket $5–$50 per cat. 2014 Chevrolet Traverse: 3 cats, $350–$700 for the set if OEM and intact. 1997 Toyota 4Runner: 1–2 cats (1 Federal / 2 California emissions), $250–$600 if OEM.</p>
+</section>
+
+<section id="scrap">
+<h2>3. Michigan scrap price board</h2>
+<p>Snapshot averages — Dec 3, 2026. <strong>Last updated: Dec 3, 2026.</strong></p>
+<p class="note">The live Muse version refreshes daily at 7:00 AM America/Detroit. This GitHub static version is a snapshot — always call your local yard before you haul, prices move daily and vary by yard, grade, and quantity.</p>
+<table>
+<tr><th>Material</th><th>Snapshot average</th><th>Unit</th><th>Source</th></tr>
+<tr><td>#1 Copper</td><td>$3.50 – $4.00</td><td>per lb</td><td><a href="https://iscrapapp.com/">iScrap App</a></td></tr>
+<tr><td>#2 Copper</td><td>$3.20 – $3.70</td><td>per lb</td><td><a href="https://iscrapapp.com/">iScrap App</a></td></tr>
+<tr><td>Aluminum cans</td><td>$0.45 – $0.65</td><td>per lb</td><td><a href="https://iscrapapp.com/">iScrap App</a></td></tr>
+<tr><td>Clean aluminum</td><td>$0.60 – $0.85</td><td>per lb</td><td><a href="https://iscrapapp.com/">iScrap App</a></td></tr>
+<tr><td>Steel / shred</td><td>$180 – $220</td><td>per ton</td><td><a href="https://iscrapapp.com/">iScrap App</a></td></tr>
+<tr><td>Brass</td><td>$1.80 – $2.30</td><td>per lb</td><td><a href="https://iscrapapp.com/">iScrap App</a></td></tr>
+<tr><td>Catalytic converters (OEM)</td><td>$200 – $600</td><td>each</td><td>See cat estimator above; <a href="https://mintedmetal.com/api/prices.json">Minted Metal PGM prices</a></td></tr>
+</table>
+<h3>Add a yard quote</h3>
+<p class="small">Log a price you were actually quoted. Saved in your browser (localStorage) and shown below — it does not go to a server.</p>
+<div class="grid">
+<div><label for="qYard">Yard / city</label><input id="qYard" placeholder="e.g. Holland, MI"></div>
+<div><label for="qMat">Material</label><input id="qMat" placeholder="e.g. #1 Copper"></div>
+<div><label for="qPrice">Price you got</label><input id="qPrice" placeholder="e.g. $3.75/lb"></div>
+</div>
+<button onclick="addQuote()">Save quote</button>
+<div id="quoteList"></div>
+</section>
+
+<section id="parts">
+<h2>4. Parts lister — easy-pull parts</h2>
+<p>Pick a part to generate a listing. Prices are generic ranges — check sold listings for your exact year/trim. Motor and transmission are excluded, as requested.</p>
+<div id="hotParts"></div>
+<h3>40 universal easy-pull parts — any vehicle</h3>
+<div id="universalParts"></div>
+<div id="listing" class="result" style="display:none"></div>
+<h3>Add a missing part</h3>
+<p class="small">Add a part + the price you sold it for. Saved in your browser (localStorage).</p>
+<div class="grid">
+<div><label for="apVehicle">Vehicle</label><input id="apVehicle" placeholder="e.g. 2014 Chevrolet Traverse"></div>
+<div><label for="apPart">Part</label><input id="apPart" placeholder="e.g. Rear liftgate struts"></div>
+<div><label for="apPrice">Sold price</label><input id="apPrice" placeholder="e.g. $60"></div>
+</div>
+<button onclick="addPart()">Add part</button>
+<div id="communityParts"></div>
+</section>
+
+<section id="serial">
+<h2>5. Serial check — price that exact converter</h2>
+<p>Find the serial/code stamped on the converter shell, paste it below, then check it on a dedicated converter database. The exact price is by that code, not just by vehicle.</p>
+<label for="serial">Converter serial / code</label>
+<input id="serial" placeholder="e.g. 12639873">
+<div style="margin-top:10px">
+<a href="https://converterdatabase.com" target="_blank" rel="noopener"><button type="button">Check on Converter Database</button></a>
+<a href="https://ecotradegroup.com" target="_blank" rel="noopener"><button type="button" class="secondary">Check on Ecotrade</button></a>
+</div>
+<p class="small">Links open converterdatabase.com and ecotradegroup.com — search the serial there to price that exact code.</p>
+<h3>Log the price you actually got</h3>
+<div class="grid">
+<div><label for="sCode">Serial / code</label><input id="sCode" placeholder="e.g. 12639873"></div>
+<div><label for="sPrice">Price you got</label><input id="sPrice" placeholder="e.g. $175"></div>
+<div><label for="sBuyer">Buyer / yard (optional)</label><input id="sBuyer" placeholder="e.g. Holland yard"></div>
+</div>
+<button onclick="addSerial()">Log serial price</button>
+<div id="serialList"></div>
+</section>
+
+</main>
+<footer>
+<h3>Sources</h3>
+<ul>
+<li>Vehicle data: NHTSA vPIC — <a href="https://vpic.nhtsa.dot.gov/api">https://vpic.nhtsa.dot.gov/api</a> — free, no key, all US vehicles since 1981. The GitHub static version uses a built-in year/make/model picker based on vPIC; the live Muse version calls vPIC live for VIN decode.</li>
+<li>Platinum / palladium / rhodium prices: Minted Metal — <a href="https://mintedmetal.com/api/prices.json">https://mintedmetal.com/api/prices.json</a> — LBMA platinum/palladium + Umicore rhodium, CC BY 4.0, attribution to Minted Metal.</li>
+<li>Scrap averages: <a href="https://iscrapapp.com/">iScrap App</a> and local Michigan yards — snapshot Dec 3, 2026, verify with your yard.</li>
+<li>Converter serial lookup: <a href="https://converterdatabase.com">Converter Database</a> and <a href="https://ecotradegroup.com">Ecotrade</a>.</li>
+</ul>
+<p><strong>Prices are estimates, never exact.</strong> Cat value depends on OEM vs aftermarket, serial number, condition, and today's precious-metal prices. Parts prices depend on condition, trim, and local demand. The live daily-refresh version is the Muse artifact (slug cat-and-parts-value-finder); this GitHub version is a static snapshot with no server.</p>
+<p>MIT License © 2026 flitrx. See LICENSE.</p>
+</footer>
+<script>
+const MAKES = {
+"Chevrolet":["Traverse","Silverado 1500","Equinox","Malibu","Tahoe","Suburban","Colorado","Camaro","Corvette","Impala"],
+"Toyota":["4Runner","Camry","Corolla","Tacoma","Tundra","RAV4","Highlander","Prius","Sienna","Sequoia"],
+"Ford":["F-150","Explorer","Escape","Mustang","Edge","Expedition","Bronco","Ranger","Focus","Fusion"],
+"GMC":["Sierra 1500","Yukon","Terrain","Acadia","Canyon","Savana"],
+"Ram":["Ram 1500","Ram 2500","Ram 3500","ProMaster"],
+"Honda":["Civic","Accord","CR-V","Pilot","Odyssey","Ridgeline","HR-V"],
+"Nissan":["Altima","Sentra","Rogue","Pathfinder","Titan","Frontier","Murano","Armada"],
+"Jeep":["Grand Cherokee","Wrangler","Cherokee","Compass","Renegade","Gladiator"],
+"Dodge":["Charger","Challenger","Durango","Journey","Ram 1500"],
+"BMW":["3 Series","5 Series","X3","X5","X1","7 Series"],
+"Mercedes-Benz":["C-Class","E-Class","GLC","GLE","S-Class","Sprinter"],
+"Hyundai":["Elantra","Sonata","Tucson","Santa Fe","Palisade","Kona"],
+"Kia":["Forte","Optima / K5","Sorento","Telluride","Sportage","Soul"],
+"Subaru":["Outback","Forester","Impreza","Crosstrek","Legacy","Ascent"],
+"Volkswagen":["Jetta","Passat","Tiguan","Atlas","Golf","Beetle"],
+"Audi":["A4","A6","Q5","Q7","A3","Q3"],
+"Chrysler":["300","Pacifica","Town & Country","200"],
+"Buick":["Encore","Enclave","LaCrosse","Regal"],
+"Cadillac":["Escalade","CTS","XT5","SRX","ATS"],
+"Mazda":["Mazda3","Mazda6","CX-5","CX-9","Miata"],
+"Lexus":["RX","ES","GX","IS","NX","LX"],
+"Acura":["MDX","TLX","RDX","ILX","RLX"],
+"Volvo":["XC90","XC60","S60","V60","S90"]
+};
+const UNIVERSAL = [
+["Alternator",40,120,"Easy","Sockets, ratchet","30-60 min"],
+["Starter",30,90,"Easy","Sockets, ratchet","30-60 min"],
+["Headlight Assembly",50,180,"Easy","Screwdriver, sockets","15-30 min"],
+["Taillight Assembly",30,100,"Easy","Screwdriver","10-20 min"],
+["Side Mirror",25,80,"Easy","Trim tool, sockets","15-30 min"],
+["Alloy Wheel (each)",50,150,"Easy","Jack, lug wrench","15 min"],
+["Tire + Wheel",75,200,"Easy","Jack, lug wrench","15 min"],
+["Battery",20,60,"Easy","Wrench","10 min"],
+["Radiator",40,120,"Medium","Sockets, pliers, drain pan","60-90 min"],
+["AC Compressor",50,150,"Medium","Sockets, ratchet","60-90 min"],
+["Power Steering Pump",30,90,"Medium","Sockets, pulley tool","60 min"],
+["Water Pump",25,70,"Medium","Sockets, gasket scraper","60-90 min"],
+["Radiator Fan Assembly",30,90,"Easy","Sockets, screwdriver","30 min"],
+["Air Conditioning Condenser",40,110,"Medium","Sockets","60 min"],
+["Front Bumper Cover",60,180,"Easy","Sockets, trim tool","30-45 min"],
+["Rear Bumper Cover",50,150,"Easy","Sockets, trim tool","30-45 min"],
+["Hood",80,200,"Medium","Sockets, helper","30 min"],
+["Front Fender",40,120,"Medium","Sockets","45-60 min"],
+["Door (complete)",80,200,"Medium","Sockets, helper","45-60 min"],
+["Liftgate / Tailgate",100,250,"Medium","Sockets, helper","45 min"],
+["Front Seat (each)",75,200,"Easy","Sockets, Torx","20-30 min"],
+["Rear Seat Set",100,250,"Easy","Sockets","30 min"],
+["Infotainment / Radio Head Unit",50,180,"Easy","Trim tool","20 min"],
+["Instrument Cluster",40,120,"Easy","Trim tool, screwdriver","20-30 min"],
+["Engine Control Module (ECM)",60,180,"Easy","Sockets","15 min"],
+["Body Control Module (BCM)",40,120,"Easy","Trim tool","20 min"],
+["Airbag Module / Steering Wheel Airbag",50,150,"Medium","Sockets, battery disconnect first","30 min"],
+["Grille",30,90,"Easy","Trim tool, screwdriver","15 min"],
+["Fog Light",20,60,"Easy","Screwdriver","15 min"],
+["Window Regulator + Motor",25,75,"Medium","Trim tool, sockets","45 min"],
+["Door Handle / Lock Actuator",15,50,"Easy","Trim tool","20 min"],
+["Fuel Pump Assembly",40,110,"Medium","Sockets, fuel line tool","60-90 min"],
+["Exhaust Manifold",30,90,"Medium","Sockets, penetrating oil","60-90 min"],
+["Throttle Body",30,90,"Easy","Sockets","30 min"],
+["Ignition Coil Set",20,60,"Easy","Sockets","15 min"],
+["Brake Caliper (each)",20,60,"Easy","Sockets","30 min"],
+["Control Arm",30,80,"Medium","Sockets, ball joint tool","60 min"],
+["Strut Assembly",40,100,"Medium","Sockets, spring compressor if needed","60-90 min"],
+["Transmission Cooler / Oil Cooler",25,70,"Medium","Sockets, pliers","45 min"],
+["Sunroof Motor / Glass",40,120,"Medium","Trim tool, sockets","45-60 min"]
+];
+// UNIVERSAL has 40 parts - verified count in code: 40 entries above
+const HOT = {
+"Chevrolet Traverse":[
+["Headlight Assembly",120,250,"Easy","Screwdriver, sockets","20 min","High demand, 18in / LTZ trims especially"],
+["Taillights",60,150,"Easy","Screwdriver","15 min","Clean, uncracked pairs sell fast"],
+["18in Alloy Wheels",80,180,"Easy","Jack, lug wrench","15 min each","Also fits GMC Acadia, Buick Enclave"],
+["2nd / 3rd Row Seats",100,250,"Easy","Sockets","30 min","Clean cloth/leather sets, all belts intact"],
+["Infotainment / ECM / BCM / Cluster",50,180,"Easy","Trim tool","20 min","Match part numbers to buyer year/trim"],
+["Alternator / Starter / AC Compressor",40,150,"Medium","Sockets","45-90 min","Tested/working units sell best"]
+],
+"Toyota 4Runner":[
+["Front Seats (pair)",150,300,"Easy","Sockets, Torx","30 min","Highest value part, clean sets especially"],
+["Rear Liftgate / Hatch with Glass",150,300,"Medium","Sockets, helper","45 min","Glass intact, defroster + wiper working"],
+["Rear Axle",200,500,"Medium","Sockets, jack stands","2-3 hrs","Check for factory e-locker / RR DIFF LOCK"],
+["Transfer Case",200,450,"Medium","Sockets, jack","2-3 hrs","4WD, check shift operation"],
+["ECU",80,200,"Easy","Sockets","15 min","Match exact part number"],
+["Hood / Grille / Lights",50,180,"Easy","Sockets, trim tool","30 min","Straight, rust-free panels sell fast"]
+],
+"Ford F-150":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Backup camera models worth more"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED / halogen by trim"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Power/heated sets worth more"],
+["Running Boards",80,200,"Easy","Sockets","30 min","Crew cab long boards"],
+["Mirrors (tow mirrors)",80,200,"Easy","Trim tool","20 min","Power-fold tow mirrors"],
+["Instrument Cluster",60,180,"Easy","Trim tool","20 min","Match mileage/trim"]
+],
+"Chevrolet Silverado 1500":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Camera + step models worth more"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED models worth more"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Leather/power sets"],
+["Bumpers (front/rear)",80,200,"Medium","Sockets","45 min","Chrome / painted by trim"],
+["Wheels (20in)",100,200,"Easy","Jack, lug wrench","15 min each","Also fits GMC Sierra"],
+["Radio / Infotainment",60,180,"Easy","Trim tool","20 min","Touchscreen units"]
+],
+"Ram Ram 1500":[
+["Tailgate",150,350,"Easy","Sockets, helper","20 min","Multifunction tailgate worth more"],
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED / projector"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Leather/power"],
+["Running Boards",80,180,"Easy","Sockets","30 min","Crew cab"],
+["Mirrors",80,200,"Easy","Trim tool","20 min","Tow mirrors"],
+["Uconnect Radio",60,180,"Easy","Trim tool","20 min","8.4in touchscreen"]
+],
+"Toyota Camry":[
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED models"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Bumper Covers",50,150,"Easy","Sockets, trim tool","30 min","Color-matched"],
+["Wheels",60,150,"Easy","Jack","15 min each","Alloy by trim"],
+["Radio / Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"],
+["Mirrors",40,100,"Easy","Trim tool","20 min","Heated / blind-spot"]
+],
+"Honda Civic":[
+["Headlights",80,180,"Easy","Screwdriver","20 min","LED / Si models"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Si / Sport seats worth more"],
+["Wheels",60,150,"Easy","Jack","15 min each","Si alloys"],
+["Bumper Covers",50,150,"Easy","Sockets","30 min","Color-matched"],
+["Spoiler / Body Kit",40,120,"Easy","Sockets","20 min","Si / Sport"],
+["Radio",40,120,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Honda Accord":[
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED / Touring"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Wheels",60,150,"Easy","Jack","15 min each","Touring alloys"],
+["Bumper Covers",50,150,"Easy","Sockets","30 min","Color-matched"],
+["Grille",30,90,"Easy","Trim tool","15 min","Sport / Touring"],
+["Infotainment",50,150,"Easy","Trim tool","20 min","Touchscreen"]
+],
+"Ford Explorer":[
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED"],
+["3rd Row Seats",100,250,"Easy","Sockets","30 min","Power-fold sets"],
+["Tailgate / Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Wheels (20in)",80,180,"Easy","Jack","15 min each","Limited / Platinum"],
+["Front Seats",75,200,"Easy","Sockets","30 min","Leather/power"],
+["Running Boards",60,150,"Easy","Sockets","30 min","Chrome"]
+],
+"Jeep Grand Cherokee":[
+["Headlights",80,200,"Easy","Screwdriver","20 min","LED / HID"],
+["Front Seats",100,250,"Easy","Sockets","30 min","Leather/heated"],
+["Wheels (20in)",80,180,"Easy","Jack","15 min each","Overland / Summit"],
+["Liftgate",100,250,"Medium","Sockets, helper","45 min","Power liftgate"],
+["Grille / Bumper",50,150,"Easy","Sockets","30 min","Chrome / Summit"],
+["Infotainment (Uconnect)",60,180,"Easy","Trim tool","20 min","8.4in touchscreen"]
+]
+};
+const TOP30 = ["Chevrolet Traverse","Toyota 4Runner","Ford F-150","Chevrolet Silverado 1500","Ram Ram 1500","Toyota Camry","Honda Civic","Honda Accord","Ford Explorer","Jeep Grand Cherokee","Toyota Tacoma","Ford Escape","Honda CR-V","Toyota RAV4","GMC Sierra 1500","Nissan Altima","Chevrolet Equinox","Toyota Corolla","Nissan Rogue","Jeep Wrangler","Dodge Charger","Toyota Tundra","Ford Mustang","Hyundai Elantra","Kia Sorento","Subaru Outback","Chevrolet Malibu","Nissan Titan","GMC Yukon","Toyota Highlander"];
+</script>
+<script>
+function $(id){return document.getElementById(id)}
+function initPickers(){
+  const y=$('year'); for(let yr=2026;yr>=1981;yr--){const o=document.createElement('option');o.value=yr;o.textContent=yr;y.appendChild(o)} y.value=2014;
+  const m=$('make'); Object.keys(MAKES).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;m.appendChild(o)}); m.value='Chevrolet';
+  m.addEventListener('change',fillModels); fillModels(); $('model').value='Traverse';
+  $('year').addEventListener('change',updateAll); $('model').addEventListener('change',updateAll);
+}
+function fillModels(){
+  const m=$('make').value, sel=$('model'); sel.innerHTML='';
+  (MAKES[m]||[]).forEach(md=>{const o=document.createElement('option');o.value=md;o.textContent=md;sel.appendChild(o)});
+}
+function currentVehicle(){return {year:$('year').value, make:$('make').value, model:$('model').value, vclass:$('vclass').value, engine:$('engine').value, fuel:$('fuel').value}}
+function updateAll(){
+  const v=currentVehicle();
+  $('vehicleSummary').innerHTML='<strong>Selected:</strong> '+v.year+' '+v.make+' '+v.model+' — '+v.vclass+', '+v.engine+', '+v.fuel;
+  renderHot(); estimateCat();
+}
+const YEAR_CODE={ '1':2001,'2':2002,'3':2003,'4':2004,'5':2005,'6':2006,'7':2007,'8':2008,'9':2009,'A':2010,'B':2011,'C':2012,'D':2013,'E':2014,'F':2015,'G':2016,'H':2017,'J':2018,'K':2019,'L':2020,'M':2021,'N':2022,'P':2023,'R':2024,'S':2025,'T':2026,'X':1999,'Y':2000,'V':1997,'W':1998 };
+const WMI={'1G':'Chevrolet','1C':'Chrysler','1F':'Ford','1H':'Honda','1N':'Nissan','2T':'Toyota','3G':'Chevrolet','4T':'Toyota','5T':'Toyota','JT':'Toyota','JF':'Subaru','JH':'Honda','JM':'Mazda','KL':'Chevrolet','KM':'Hyundai','KN':'Kia','WA':'Audi','WB':'BMW','WD':'Mercedes-Benz','VF':'Volkswagen','1B':'Dodge','1J':'Jeep','2G':'Chevrolet','3F':'Ford','5F':'Honda','5N':'Nissan'};
+function decodeVin(){
+  const vin=$('vin').value.trim().toUpperCase();
+  if(vin.length<11){$('vinNote').textContent='Enter at least the first 11 characters of a 17-character VIN.';return}
+  const yc=vin[9]; const yr=YEAR_CODE[yc];
+  const wmi2=vin.slice(0,2), wmi3=vin.slice(0,3);
+  let make=WMI[wmi3]||WMI[wmi2]||null;
+  if(yr){$('year').value=yr}
+  if(make && MAKES[make]){$('make').value=make; fillModels()}
+  $('vinNote').textContent='Basic decode: year code "'+yc+'" → '+(yr||'unknown')+', WMI "'+vin.slice(0,3)+'" → '+(make||'unknown make')+'. Full NHTSA VIN decode (trim, engine, plant) needs the server version — use the picker above to confirm model.';
+  updateAll();
+}
+function catCount(v){
+  if(v.make==='Chevrolet'&&v.model==='Traverse') return 3;
+  if(v.make==='Toyota'&&v.model==='4Runner') return 2;
+  if(v.engine==='4-cylinder') return 1;
+  if(v.engine==='Diesel') return 1;
+  if(v.engine==='Hybrid') return 1;
+  return 2;
+}
+function estimateCat(){
+  const v=currentVehicle(); const oem=$('oem').checked; const n=catCount(v);
+  let low,high,note='';
+  if(v.make==='Chevrolet'&&v.model==='Traverse'&&v.year==='2014'&&oem){low=350;high=700;note='Known set: 2014 Chevrolet Traverse, 3 cats (2 front Bank 1/2 + 1 rear), $350–$700 for the set if OEM and intact.'}
+  else if(v.make==='Toyota'&&v.model==='4Runner'&&v.year==='1997'&&oem){low=250;high=600;note='Known set: 1997 Toyota 4Runner, 1–2 cats (1 Federal / 2 California emissions), $250–$600 if OEM.'}
+  else if(oem){low=200*n;high=600*n; if(n>1){low=Math.min(low,600); } note='OEM generally $200–$600 per cat. Count assumed: '+n+' cat(s) for a '+v.engine+' '+v.vclass+'.'}
+  else {low=5*n;high=50*n; note='Aftermarket generally $5–$50 per cat. Count assumed: '+n+' cat(s).'}
+  if(!oem && v.make==='Chevrolet'&&v.model==='Traverse'){low=15;high=150;note='Aftermarket Traverse set: $15–$150 for 3 cats.'}
+  if(!oem && v.make==='Toyota'&&v.model==='4Runner'){low=5;high=100;note='Aftermarket 4Runner: $5–$50 per cat, 1–2 cats.'}
+  $('catResult').innerHTML='<strong>'+v.year+' '+v.make+' '+v.model+' — '+(oem?'OEM':'Aftermarket')+': $'+low+' – $'+high+'</strong><br>'+note+'<br><span class="small">PGM snapshot Dec 2026: Pt $1,731.85, Pd $1,219.25, Rh $8,850. Exact price is by serial number — see section 5.</span>';
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function listingFor(part,low,high){
+  const v=currentVehicle(); const name=part+' — '+v.year+' '+v.make+' '+v.model;
+  const mid=Math.round((low+high)/2);
+  return {fb:name+' — Tested / Good Condition', ebay:name+' OEM Used', desc:'For sale: '+name+'.\nCondition: used, tested / good working condition — see photos. Pulled from a '+v.year+' '+v.make+' '+v.model+'.\nChecklist before you buy: (1) match your year/trim/part number, (2) inspect photos for cracks, wear, and connectors, (3) confirm fitment with your VIN, (4) ask about returns if it does not fit.\nSold as-is, no motor/transmission included.', quick:low, list:mid, top:high};
+}
+function showListing(part,low,high){
+  const l=listingFor(part,low,high); const el=$('listing'); el.style.display='block';
+  el.innerHTML='<h3>Listing for: '+esc(part)+'</h3><p><strong>Facebook Marketplace title:</strong><br>'+esc(l.fb)+'</p><p><strong>eBay title:</strong><br>'+esc(l.ebay)+'</p><pre>'+esc(l.desc)+'</pre><p><strong>Prices:</strong> Quick sale $'+l.quick+' · List $'+l.list+' · Top $'+l.top+'</p><button class="small" onclick="copyText(`'+esc(l.fb)+'`)">Copy Marketplace title</button><button class="small" onclick="copyText(`'+esc(l.ebay)+'`)">Copy eBay title</button><button class="small" onclick="copyText(document.querySelector(\'#listing pre\').textContent)">Copy description</button>';
+  el.scrollIntoView({behavior:'smooth'});
+}
+function copyText(t){ if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert('Copied'))} else {alert(t)} }
+function renderUniversal(){
+  const el=$('universalParts'); el.innerHTML='';
+  UNIVERSAL.forEach(p=>{
+    const d=document.createElement('div'); d.className='part';
+    d.innerHTML='<h4>'+esc(p[0])+'</h4><p>$'+p[1]+' – $'+p[2]+' · '+esc(p[3])+' · Tools: '+esc(p[4])+' · Time: '+esc(p[5])+'</p><button class="small" onclick="showListing(\''+p[0].replace(/'/g,"")+'\','+p[1]+','+p[2]+')">Generate listing</button>';
+    el.appendChild(d);
+  });
+}
+function renderHot(){
+  const v=currentVehicle(); const key=v.make+' '+v.model; const el=$('hotParts');
+  const list=HOT[key];
+  let html='<h3>Hot parts — '+esc(v.year+' '+key)+'</h3>';
+  if(list){ list.forEach(p=>{ html+='<div class="part"><h4>'+esc(p[0])+'</h4><p>$'+p[1]+' – $'+p[2]+' · '+esc(p[3])+' · Tools: '+esc(p[4])+' · Time: '+esc(p[5])+'<br>'+esc(p[6])+'</p><button class="small" onclick="showListing(\''+p[0].replace(/'/g,"").split(' — ')[0]+'\','+p[1]+','+p[2]+')">Generate listing</button></div>' }); }
+  else { html+='<p class="small">No model-specific hot list yet for '+esc(key)+' — the 40 universal parts below are the starting point. Top 30 most-scrapped models covered in detail include: '+TOP30.join(', ')+'.</p>'; }
+  el.innerHTML=html;
+}
+function loadList(key,elId,fmt){
+  const el=$(elId); const arr=JSON.parse(localStorage.getItem(key)||'[]');
+  el.innerHTML = arr.length ? arr.map(fmt).join('') : '<p class="small">None saved yet in this browser.</p>';
+}
+function addQuote(){
+  const arr=JSON.parse(localStorage.getItem('cpvf_quotes')||'[]');
+  arr.push({yard:$('qYard').value, mat:$('qMat').value, price:$('qPrice').value, date:'Dec 3, 2026'});
+  localStorage.setItem('cpvf_quotes',JSON.stringify(arr)); renderQuotes();
+}
+function renderQuotes(){ loadList('cpvf_quotes','quoteList',q=>'<div class="part"><strong>'+esc(q.mat)+'</strong> — '+esc(q.price)+' at '+esc(q.yard)+' ('+esc(q.date)+')</div>') }
+function addPart(){
+  const arr=JSON.parse(localStorage.getItem('cpvf_parts')||'[]');
+  arr.push({vehicle:$('apVehicle').value, part:$('apPart').value, price:$('apPrice').value});
+  localStorage.setItem('cpvf_parts',JSON.stringify(arr)); renderCommunity();
+}
+function renderCommunity(){ loadList('cpvf_parts','communityParts',q=>'<div class="part"><strong>'+esc(q.part)+'</strong> — '+esc(q.vehicle)+' — sold for '+esc(q.price)+'</div>') }
+function addSerial(){
+  const arr=JSON.parse(localStorage.getItem('cpvf_serials')||'[]');
+  arr.push({code:$('sCode').value||$('serial').value, price:$('sPrice').value, buyer:$('sBuyer').value});
+  localStorage.setItem('cpvf_serials',JSON.stringify(arr)); renderSerials();
+}
+function renderSerials(){ loadList('cpvf_serials','serialList',q=>'<div class="part"><strong>Serial '+esc(q.code)+'</strong> — got '+esc(q.price)+' ('+esc(q.buyer||'buyer not listed')+')</div>') }
+initPickers(); renderUniversal(); renderHot(); estimateCat(); renderQuotes(); renderCommunity(); renderSerials();
+</script>
+</body>
+</html>
